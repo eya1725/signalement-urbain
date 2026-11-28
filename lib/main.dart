@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'login_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,7 +15,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Signalement Urbain',
       theme: ThemeData(primarySwatch: Colors.pink),
-      home: const HomePage(),
+      home: const LoginPage(),
     );
   }
 }
