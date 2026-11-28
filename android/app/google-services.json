@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "532289678898",
+    "project_id": "signalement-urbain-31c2a",
+    "storage_bucket": "signalement-urbain-31c2a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:532289678898:android:9f139068c78719cccc162b",
+        "android_client_info": {
+          "package_name": "com.example.signalement_urbain"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0dUtA2tY99vZi4CkF4puLvP2TuixIYQc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
