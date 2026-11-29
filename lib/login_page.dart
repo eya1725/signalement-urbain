@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'main.dart';
 
 class LoginPage extends StatefulWidget{
@@ -9,13 +10,14 @@ class LoginPage extends StatefulWidget{
 class _LoginPageState extends State<LoginPage> {
 final TextEditingController _emailController =TextEditingController();
 final TextEditingController _passwordController =TextEditingController();
+bool _isLoading = false;
 @override
 void dispose() {
 _emailController.dispose();
 _passwordController.dispose();
 super.dispose();
 }
-void _seConnecter(){
+Future<void> _seConnecter() async{
 final String email = _emailController.text.trim();
 final String password = _passwordController.text.trim();
 if (email.isEmpty || password.isEmpty){
@@ -26,12 +28,48 @@ content: Text("Veuillez remplir l'email et le mot de passe"),
 );
 return;
 }
+setState(() {
+  _isLoading = true;
+});
+try{
+  await FirebaseAuth.instance.signInWithEmailAndPassword(
+    email: email,
+    password: password,
+  );
+  if (!mounted) return;
 Navigator.pushReplacement(
   context,
   MaterialPageRoute(
     builder: (context) => const HomePage(),
   ),
 );
+} on FirebaseAuthException catch (e) {
+String messageErreur;
+switch (e.code) {
+  case 'user-not-found':
+messageErreur = "Aucun compte trouvé avec cet email.";
+break;
+  case 'wrong-password':
+  case 'invalid-credential':
+  messageErreur = "Email ou mot de passe incorrect.";
+  break;
+  case 'invalid-email':
+    messageErreur = "Format d'email invalide.";
+    break;
+    default:
+      messageErreur = e.message ?? "Erreur d'authentification.";
+}
+if (!mounted) return;
+ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(content: Text(messageErreur)),
+);
+}finally {
+  if (mounted) {
+    setState(() {
+          _isLoading = false;
+        });
+  }
+}
 }
 @override
 Widget build(BuildContext context){
@@ -77,8 +115,14 @@ Widget build(BuildContext context){
       SizedBox(
         width: double.infinity,
         child: ElevatedButton(
-          onPressed: _seConnecter,
-          child: const Text('Se connecter'),
+          onPressed: _isLoading ? null : _seConnecter,
+          child: _isLoading
+            ? const SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+          )
+              : const Text('Se connecter')
         ),
       ),
       ],
