@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'login_page.dart';
 
 Future<void> main() async {
@@ -133,26 +135,79 @@ class ReportsPage extends StatelessWidget {
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
+  Future<void> _seDeconnecter(BuildContext context) async {
+    await FirebaseAuth.instance.signOut();
+    if (!context.mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+          (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mon profil'),
-        backgroundColor: Colors.pink[100],
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircleAvatar(radius: 50, child: Icon(Icons.person, size: 55)),
+    final user = FirebaseAuth.instance.currentUser;
 
-            SizedBox(height: 20),
-            Text('Nom utilisateur', style: TextStyle(fontSize: 22)),
-            Text('utilisateur@email.com', style: TextStyle(fontSize: 16)),
-          ],
+      if(user == null) {
+        return const Scaffold(
+          body: Center(child:Text('Aucun utilisateur connecté.')),
+        );
+      }
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Mon profil'),
+          backgroundColor: Colors.pink[100],
         ),
-      ),
-    );
+          body: FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        future: FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .get(),
+        builder: (context, snapshot) {
+           if (snapshot.connectionState == ConnectionState.waiting) {
+             return const Center(child: CircularProgressIndicator());
+           }
+
+           final data = snapshot.data?.data();
+           final String nom = (data?['nom'] as String?) ?? 'Nom utilisateur';
+           final String email = (data?['email'] as String?) ?? (user.email ?? '');
+           final String role = (data?['role'] as String?) ?? 'citoyen';
+           return Center(
+             child: Padding
+               (padding: const EdgeInsets.all(20),
+               child: Column(
+                 mainAxisAlignment: MainAxisAlignment.center,
+                 children: [
+                   const CircleAvatar(
+                     radius: 50,
+                     child: Icon(Icons.person, size: 55,)
+                   ),
+                   const SizedBox(height: 20),
+                   Text(
+                     nom,
+                     style: const TextStyle(
+                       fontSize: 22,
+                       fontWeight: FontWeight.bold,
+                     ),
+                   ),
+                   const SizedBox(height: 6),
+                   Text(email, style: const TextStyle(fontSize: 16)),
+                   const SizedBox(height: 8),
+                   Chip(label: Text('Role : $role')),
+                   const SizedBox(height: 30),
+                   ElevatedButton.icon(
+                       onPressed: () => _seDeconnecter(context),
+                     icon: const Icon(Icons.logout),
+                     label: const Text('Se déconnecter'),
+                   ),
+
+                 ],
+               ),
+           ),
+           );
+        },
+),
+);
   }
 }

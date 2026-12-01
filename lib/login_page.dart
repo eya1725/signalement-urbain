@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'register_page.dart';
 import 'main.dart';
 
 class LoginPage extends StatefulWidget{
@@ -125,6 +126,17 @@ Widget build(BuildContext context){
               : const Text('Se connecter')
         ),
       ),
+        const SizedBox(height: 12),
+        TextButton(
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const RegisterPage()),
+              );
+            },
+            child: const Text("Créer un compte"),
+
+          ),
       ],
     ),
   ),
