@@ -28,6 +28,11 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  image_picker: ^1.1.2
+  flutter_image_compress: ^2.3.0
+  geolocator: ^13.0.1
+  firebase_ai: any
+  firebase_storage: any
   flutter:
     sdk: flutter
   material_ui: ^1.1.0

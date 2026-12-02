@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'login_page.dart';
+import 'signalement_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -92,26 +93,6 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class SignalementPage extends StatelessWidget {
-  const SignalementPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nouveau signalement'),
-        backgroundColor: Colors.pink[100],
-      ),
-
-      body: const Center(
-        child: Text(
-          'Formulaire de signalement',
-          style: TextStyle(fontSize: 22),
-        ),
-      ),
-    );
-  }
-}
 
 class ReportsPage extends StatelessWidget {
   const ReportsPage({super.key});
