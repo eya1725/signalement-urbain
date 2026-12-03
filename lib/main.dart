@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'login_page.dart';
 import 'signalement_page.dart';
+import 'dart:io';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -97,23 +98,137 @@ class HomePage extends StatelessWidget {
 class ReportsPage extends StatelessWidget {
   const ReportsPage({super.key});
 
+  Future<void> _supprimerSignalement(
+      BuildContext context,
+      DocumentReference docRef,
+      ) async {
+    final bool? confirme = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Supprimer le signalement'),
+        content: const Text(
+          'Voulez-vous vraiment supprimer ce signalement ?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'Supprimer',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirme != true) return;
+
+    try {
+      await docRef.delete();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Signalement supprimé avec succès.')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur suppression : $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mes signalements'),
         backgroundColor: Colors.pink[100],
       ),
-      body: const Center(
-        child: Text(
-          'Liste de mes signalements',
-          style: TextStyle(fontSize: 22),
-        ),
+      body: user == null
+          ? const Center(child: Text('Vous devez être connecté.'))
+          : StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('signalements')
+            .where('auteur', isEqualTo: user.uid)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Erreur : ${snapshot.error}'),
+            );
+          }
+
+          final docs = snapshot.data?.docs ?? [];
+          if (docs.isEmpty) {
+            return const Center(
+              child: Text('Aucun signalement trouvé.'),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: docs.length,
+            itemBuilder: (context, index) {
+              final doc = docs[index];
+              final raw = doc.data();
+              final data = raw is Map<String, dynamic>
+                  ? raw
+                  : <String, dynamic>{};
+
+              final categorie = (data['categorie'] ?? 'autre').toString();
+              final description = (data['description'] ?? '').toString();
+              final etat = (data['etat'] ?? 'nouveau').toString();
+              final gravite = (data['gravite'] ?? 2).toString();
+              final photoLocale = data['photoLocale'] as String?;
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: (photoLocale != null &&
+                      photoLocale.isNotEmpty &&
+                      File(photoLocale).existsSync())
+                      ? ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.file(
+                      File(photoLocale),
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                      : const Icon(Icons.report_problem, size: 36),
+                  title: Text('$categorie • État : $etat'),
+                  subtitle: Text(
+                    '$description\nGravité : $gravite',
+                  ),
+                  isThreeLine: true,
+                  trailing: IconButton(
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.red,
+                    ),
+                    tooltip: 'Supprimer',
+                    onPressed: () =>
+                        _supprimerSignalement(context, doc.reference),
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
 }
-
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
   Future<void> _seDeconnecter(BuildContext context) async {

@@ -213,12 +213,12 @@ Règles :
           _aiMessage = "Analyse IA terminée. Vérifiez les champs avant envoi.";
         }
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
-        _aiMessage =
-        "Analyse IA indisponible pour le moment : vous pouvez remplir le formulaire manuellement.";
+        _aiMessage = "Analyse IA indisponible : $e";
       });
+
     } finally {
       if (mounted) {
         setState(() => _isAnalyzingAi = false);
@@ -257,15 +257,9 @@ Règles :
 
     setState(() => _isSubmitting = true);
     try {
-      final String fileName =
-          'signalements/${user.uid}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      final Reference ref = FirebaseStorage.instance.ref().child(fileName);
-      await ref.putFile(_imageFile!);
-      final String photoUrl = await ref.getDownloadURL();
-
       await FirebaseFirestore.instance.collection('signalements').add({
         'auteur': user.uid,
-        'photoUrl': photoUrl,
+        'photoLocale': _imageFile!.path,
         'categorie': _categorie,
         'gravite': _gravite,
         'description': description,
@@ -282,10 +276,10 @@ Règles :
         const SnackBar(content: Text("Signalement envoyé avec succès !")),
       );
       Navigator.pop(context);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Erreur lors de l'envoi du signalement.")),
+        SnackBar(content: Text("Erreur envoi : $e")),
       );
     } finally {
       if (mounted) {
