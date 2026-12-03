@@ -148,7 +148,7 @@ class _SignalementPageState extends State<SignalementPage> {
     try {
       final bytes = await _imageFile!.readAsBytes();
       final model = FirebaseAI.googleAI().generativeModel(
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
       );
 
       const prompt = '''
