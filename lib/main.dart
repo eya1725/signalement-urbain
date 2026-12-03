@@ -6,6 +6,8 @@ import 'login_page.dart';
 import 'signalement_page.dart';
 import 'dart:io';
 import 'carte_page.dart';
+import 'agent_page.dart';
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +18,7 @@ Future<void> main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -28,85 +30,152 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String _role = 'citoyen';
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerRole();
+  }
+
+  Future<void> _chargerRole() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
+    if (!mounted) return;
+    setState(() {
+      _role = (doc.data()?['role'] ?? 'citoyen').toString();
+    });
+  }
+
+  Widget _boutonPilule({
+    required String texte,
+    required VoidCallback onPressed,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: SizedBox(
+        width: 240,
+        height: 48,
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFF4EFF7),
+            foregroundColor: const Color(0xFF7B4B94),
+            elevation: 2,
+            shape: const StadiumBorder(),
+          ),
+          child: Text(
+            texte,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final estAgent = _role.toLowerCase().trim() == 'agent';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Signalement Urbain'),
         backgroundColor: Colors.pink[100],
       ),
-
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.location_city, size: 90, color: Colors.pink),
-
-            const SizedBox(height: 20),
-            const Text(
-              'Bienvenue !',
-              style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 30),
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const SignalementPage(),
-                  ),
-                );
-              },
-              child: const Text('Signaler un problème'),
-            ),
-        const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CartePage(),
-                  ),
-                );
-              },
-              child: const Text('Carte des signalements'),
-            ),
-        ElevatedButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const ReportsPage(),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.apartment,
+                size: 86,
+                color: Color(0xFFE91E63),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Bienvenue !',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
                 ),
-              );
-            },
-            child: const Text('Mes signalements')
-        ),
-            const SizedBox(height: 10),
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const ProfilePage()
-                  ),
-                );
-              },
-              child: const Text('Mon Profil'),
-            ),
-          ],
+              ),
+              const SizedBox(height: 28),
+              if (estAgent)
+                _boutonPilule(
+                  texte: 'Espace agent',
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AgentPage(),
+                      ),
+                    );
+                  },
+                ),
+              _boutonPilule(
+                texte: 'Carte des signalements',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CartePage(),
+                    ),
+                  );
+                },
+              ),
+              _boutonPilule(
+                texte: 'Signaler un problème',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SignalementPage(),
+                    ),
+                  );
+                },
+              ),
+              _boutonPilule(
+                texte: 'Mes signalements',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ReportsPage(),
+                    ),
+                  );
+                },
+              ),
+              _boutonPilule(
+                texte: 'Mon Profil',
+                onPressed: () {
+                  Navigator.pushNamed(context, '/profile');
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
-
   }
 }
-
 
 class ReportsPage extends StatelessWidget {
   const ReportsPage({super.key});
