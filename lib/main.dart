@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'login_page.dart';
 import 'signalement_page.dart';
 import 'dart:io';
+import 'carte_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,6 +64,17 @@ class HomePage extends StatelessWidget {
               child: const Text('Signaler un problème'),
             ),
         const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CartePage(),
+                  ),
+                );
+              },
+              child: const Text('Carte des signalements'),
+            ),
         ElevatedButton(
             onPressed: () {
               Navigator.push(
@@ -91,6 +103,7 @@ class HomePage extends StatelessWidget {
         ),
       ),
     );
+
   }
 }
 
